@@ -1,0 +1,11 @@
+---
+# Minimal converge: the engine install (repo + packages) and daemon config
+# run for real; the service start stays off — containers have no systemd.
+
+- name: Converge
+  hosts: all
+  become: true
+  vars:
+    docker_enable_service: false
+  roles:
+    - role: odem.services.docker

@@ -1,0 +1,35 @@
+---
+# Lightweight verify for odem.services.docker: the engine is installed
+# (docker-ce or packaged moby-engine), daemon.json is written, the data
+# root exists. The service itself is not started (container, no systemd).
+
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Docker Engine CLI responds
+      ansible.builtin.command: docker --version
+      register: docker_version
+      changed_when: false
+      failed_when: docker_version.rc != 0
+
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+
+    - name: Engine package installed (docker-ce or moby-engine)
+      ansible.builtin.assert:
+        that:
+          - "'docker-ce' in ansible_facts.packages or 'moby-engine' in ansible_facts.packages"
+        quiet: true
+
+    - name: daemon.json written
+      ansible.builtin.stat:
+        path: /etc/docker/daemon.json
+      register: docker_daemon_json
+      failed_when: not docker_daemon_json.stat.exists
+
+    - name: Data root exists
+      ansible.builtin.stat:
+        path: /var/lib/docker
+      register: docker_data_root_dir
+      failed_when: not docker_data_root_dir.stat.exists

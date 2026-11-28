@@ -1,45 +1,80 @@
 ---
-- name: Install docker prerequisite packages
-  ansible.builtin.package:
-    name: "{{ docker_prereq_packages }}"
-    state: present
-    update_cache: true
-  become: true
-
-- name: Ensure apt keyrings directory exists
+- name: Ensure repos directory exists
   ansible.builtin.file:
-    path: "{{ docker_keyring_dir }}"
+    path: "{{ docker_repo_dest | dirname }}"
     state: directory
-    mode: "0755"
+    mode: "0777"
+    owner: root
+    group: root
   become: true
 
-- name: Download Docker GPG key
-  ansible.builtin.get_url:
-    url: "{{ docker_gpg_key_url }}"
-    dest: "{{ docker_keyring_path }}"
-    mode: "0644"
+- name: Check if mps-services-docker directory exists
+  ansible.builtin.stat:
+    path: "{{ docker_repo_dest }}"
+  register: docker_repo_dir
+
+- name: Check if mps-services-docker is a Git repository
+  ansible.builtin.stat:
+    path: "{{ docker_repo_dest }}/.git"
+  register: docker_git_dir
+  when: docker_repo_dir.stat.exists
+
+- name: Clone mps-services-docker repository
+  ansible.builtin.git:
+    repo: "{{ docker_repo_url }}"
+    dest: "{{ docker_repo_dest }}"
+    version: "{{ docker_repo_version }}"
+    force: true
+  become: true
+  when: not docker_repo_dir.stat.exists
+
+- name: Ensure permissions for target directory
+  ansible.builtin.file:
+    path: "{{ docker_repo_dest }}"
+    state: directory
+    owner: root
+    group: "{{ user_default_admin_group }}"
+    recurse: yes
   become: true
 
-- name: Add Docker apt repository
-  ansible.builtin.apt_repository:
-    repo: "deb [arch=amd64 signed-by={{ docker_keyring_path }}] {{ docker_repo_url }} {{ docker_repo_release }} stable"
-    filename: "{{ docker_apt_filename }}"
-    state: present
+- name: Set setgid bit on mps-services-docker
+  ansible.builtin.file:
+    path: "{{ docker_repo_dest }}"
+    state: directory
+    mode: "2775"
   become: true
 
-- name: Install Docker Engine packages
-  ansible.builtin.package:
-    name: "{{ docker_engine_packages }}"
-    state: present
-    update_cache: true
+- name: Pull mps-services-docker repository
+  ansible.builtin.git:
+    repo: "{{ docker_repo_url }}"
+    dest: "{{ docker_repo_dest }}"
+    version: "{{ docker_repo_version }}"
+    force: true
+    update: true
   become: true
+  when:
+    - docker_repo_dir.stat.exists
+    - docker_git_dir.stat.exists
+
+- name: Check installed Docker Engine version
+  ansible.builtin.command: docker --version
+  register: docker_installed
+  changed_when: false
+  failed_when: false
+
+- name: Install Docker Engine via mps-services-docker installer
+  ansible.builtin.command:
+    cmd: "{{ docker_repo_dest }}/install.sh"
+  become: true
+  when: docker_force_install or docker_installed.rc != 0
+  changed_when: true
 
 - name: Ensure docker data root directory exists
   ansible.builtin.file:
     path: "{{ docker_data_root }}"
     state: directory
     owner: "{{ user_default_owner }}"
-    group: "docker"
+    group: docker
     mode: "{{ user_default_suid_mode }}"
   become: true
 
@@ -48,8 +83,17 @@
     path: "{{ docker_data_root }}/tmp"
     state: directory
     owner: "{{ user_default_owner }}"
-    group: "docker"
+    group: docker
     mode: "{{ user_default_suid_mode }}"
+  become: true
+
+- name: Ensure docker config directory exists
+  ansible.builtin.file:
+    path: /etc/docker
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
   become: true
 
 - name: Configure docker daemon
@@ -60,6 +104,7 @@
     group: root
     mode: "0644"
   become: true
+  when: docker_enable_overlay2 | bool
   notify: Restart docker
 
 - name: Start and enable docker service

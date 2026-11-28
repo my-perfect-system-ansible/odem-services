@@ -6,11 +6,23 @@ role: docker
 
 # `odem.services.docker`
 
-Install the latest Docker Engine from the official Docker apt
-repository (not the older packages in the Debian archive): adds the
-Docker GPG key and `stable` repo, installs `docker-ce` +
-`docker-compose-plugin` + the buildx plugin, and starts/enables the
-`docker` service.
+Install the current Docker Engine via the
+[mps-services-docker](https://github.com/my-perfect-system/mps-services-docker)
+installer repo: the role clones the repo, runs its `install.sh` when no
+engine is present (or `docker_force_install` is set), writes the daemon
+config and starts the service.
+
+- **Debian** — the installer adds the official Docker apt repository
+  (`download.docker.com`) and installs `docker-ce`, `docker-ce-cli`,
+  `containerd.io`, `docker-buildx-plugin`, `docker-compose-plugin`.
+- **Fedora** — the installer uses the packaged `moby-engine` +
+  `docker-compose` (Fedora 44/45 ship 29.x — current); when the packaged
+  engine lags behind `MIN_ENGINE_VERSION` (in the repo's
+  `install-fedora.sh`), the official Docker dnf repository is used
+  instead.
+
+The engine is **never started by the installer** — service management
+stays with this role (`docker_enable_service`).
 
 By default the role writes `/etc/docker/daemon.json` pinning Docker to
 the `overlay2` storage driver and the `/var/lib/docker` data root. The
@@ -28,17 +40,16 @@ configurable via `docker_storage_driver` and `docker_data_root`.
 | `docker_enable_overlay2` | `true` | Write `/etc/docker/daemon.json` (storage driver + data root) |
 | `docker_storage_driver` | `overlay2` | Docker storage driver (`overlay2` or `overlayfs`) |
 | `docker_data_root` | `/var/lib/docker` | Docker data root directory (overlays, volumes, images) |
-| `docker_keyring_path` | `/etc/apt/keyrings/docker.asc` | Docker apt signing key location |
-| `docker_gpg_key_url` | `https://download.docker.com/linux/debian/gpg` | GPG key URL |
-| `docker_repo_url` | `https://download.docker.com/linux/debian` | Docker apt repository base URL |
-| `docker_repo_release` | `{{ ansible_distribution_release }}` | Debian release codename for the repo |
-| `docker_apt_filename` | `docker` | apt source-list filename |
-| `docker_engine_packages` | `[docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin]` | Engine packages to install |
 | `docker_service` | `docker` | systemd service name |
+| `docker_force_install` | `false` | Run the installer even when an engine is installed (upgrades) |
+| `docker_repo_url` | `…/mps-services-docker.git` | Git URL of the installer repo |
+| `docker_repo_dest` | `{{ user_default_repo_dir_mps }}/mps-services-docker` | Clone destination |
+| `docker_repo_version` | `main` | Git ref of the installer repo |
 
 ## Dependencies
 
-- `odem.os.user`
+- `odem.os.user` (resolved lazily via the identity guard — see the
+  collection conventions)
 
 ## Example usage
 
@@ -53,10 +64,11 @@ configurable via `docker_storage_driver` and `docker_data_root`.
 
 - **Min Ansible version**: `2.16.0`
 - **License**: GPL-3.0-or-later
-- **Platforms**: Debian (trixie)
+- **Platforms**: Debian (trixie), Fedora (45)
 
 ## Related files
 
 - [`meta/main.yml`](meta/main.yml) — galaxy_info + role dependencies
 - [`meta/argument_specs.yml`](meta/argument_specs.yml) — variable spec (the source of the variable table above)
 - [`defaults/main.yml`](defaults/main.yml) — variable defaults (the source of the default values above)
+- [`mps-services-docker`](https://github.com/my-perfect-system/mps-services-docker) — the installer repo this role clones

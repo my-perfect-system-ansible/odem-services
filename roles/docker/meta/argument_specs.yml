@@ -1,13 +1,16 @@
 ---
 argument_specs:
   main:
-    short_description: Install Docker Engine from the official Docker apt repository
+    short_description: Install Docker Engine via the mps-services-docker repo (Debian + Fedora)
     description:
-      - Adds the official Docker apt repository (signed by the Docker GPG
-        key) and installs the latest docker-ce packages, rather than the
-        older packages in the Debian archive.
-      - Installs docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin,
-        and docker-compose-plugin, then starts and enables the docker service.
+      - Clones mps-services-docker and runs its installer. On Debian the
+        official Docker apt repository (download.docker.com) is added and the
+        docker-ce suite installed; on Fedora the packaged moby-engine +
+        docker-compose are installed when new enough (official Docker dnf
+        repository as fallback when the packaged engine lags).
+      - Writes /etc/docker/daemon.json (storage driver + data root) and
+        starts/enables the docker service. The installer never starts the
+        engine — service management stays with this role.
     options:
       docker_enable_service:
         type: bool
@@ -29,50 +32,28 @@ argument_specs:
         required: false
         default: /var/lib/docker
         description: "Docker data root directory (overlays, volumes, images)"
-      docker_keyring_dir:
-        type: str
-        required: false
-        default: /etc/apt/keyrings
-        description: "Directory that holds the Docker apt signing key"
-      docker_keyring_path:
-        type: str
-        required: false
-        default: /etc/apt/keyrings/docker.asc
-        description: "Path to the Docker apt signing key"
-      docker_gpg_key_url:
-        type: str
-        required: false
-        default: https://download.docker.com/linux/debian/gpg
-        description: "URL of the Docker apt signing key"
-      docker_repo_url:
-        type: str
-        required: false
-        default: https://download.docker.com/linux/debian
-        description: "Base URL of the Docker apt repository"
-      docker_repo_release:
-        type: str
-        required: false
-        default: "trixie"
-        description: "Debian release codename for the Docker repository"
-      docker_apt_filename:
-        type: str
-        required: false
-        default: docker
-        description: "Filename for the Docker apt source list"
-      docker_prereq_packages:
-        type: list
-        required: false
-        elements: str
-        default: [ca-certificates, curl, gnupg]
-        description: "Packages required to fetch and verify the Docker repository"
-      docker_engine_packages:
-        type: list
-        required: false
-        elements: str
-        default: [docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin]
-        description: "Docker Engine packages installed from the official repository"
       docker_service:
         type: str
         required: false
         default: docker
         description: "Name of the docker systemd service"
+      docker_force_install:
+        type: bool
+        required: false
+        default: false
+        description: "Run the installer even when an engine is already installed (upgrades)"
+      docker_repo_url:
+        type: str
+        required: false
+        default: https://github.com/my-perfect-system/mps-services-docker.git
+        description: Git URL of the mps-services-docker installer repo
+      docker_repo_dest:
+        type: str
+        required: false
+        default: /srv/repo/github/my-perfect-system/mps/mps-services-docker
+        description: Clone destination of the mps-services-docker installer repo
+      docker_repo_version:
+        type: str
+        required: false
+        default: main
+        description: Git ref (branch/tag) of the installer repo to clone
