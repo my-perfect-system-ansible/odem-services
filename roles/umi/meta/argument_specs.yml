@@ -30,13 +30,8 @@ argument_specs:
       umi_venv_dir:
         type: str
         required: false
-        default: "{{ ansible_user_dir }}/.venvs/umi"
-        description: "Per-user venv the installer creates (owner: the login user)"
-      umi_venv_bin:
-        type: str
-        required: false
-        default: "{{ ansible_user_dir }}/.venvs/umi/bin/unattend_my_iso"
-        description: "Console script path used for the installed check"
+        default: ""
+        description: "Per-user venv the installer creates; empty (default) resolves ~/.venvs/umi of the login user; set an absolute path to override."
       umi_repo_url:
         type: str
         required: false

@@ -12,3 +12,13 @@ minor_changes:
     installed editable. Toggles `umi_enable_packages` / `umi_enable_venv`
     mirror the installer env vars; molecule scenario included
     (`umi_enable_packages: false` in the container converge).
+
+bugfixes:
+  - |
+    `odem.services.umi` venv path: under a play-level ``become: true`` the
+    gathered facts belong to root, so a role default templating
+    ``ansible_user_dir`` resolved the venv to ``/root`` (permission denied
+    for the real user). ``umi_venv_dir`` now defaults to empty — the
+    installer ``install.sh`` resolves the per-user venv (``SUDO_USER`` →
+    ``getent`` home → ``~/.venvs/umi``) — and the role's installed-check
+    mirrors that resolution. ``umi_venv_bin`` dropped.

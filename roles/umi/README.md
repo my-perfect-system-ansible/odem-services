@@ -32,8 +32,7 @@ with sudo prompts — nothing is started by the installer.
 | `umi_enable_packages` | `true` | Install the OS tool packages (per distro, via the installer) |
 | `umi_enable_venv` | `true` | Create/update the per-user venv with the tool installed editable |
 | `umi_force_install` | `false` | Run the installer even when the console script is present (upgrades) |
-| `umi_venv_dir` | `{{ ansible_user_dir }}/.venvs/umi` | Per-user venv the installer creates |
-| `umi_venv_bin` | `{{ umi_venv_dir }}/bin/unattend_my_iso` | Console script path (installed check) |
+| `umi_venv_dir` | `""` | Per-user venv the installer creates; empty = resolved per-user (`~/.venvs/umi` of the login user) |
 | `umi_repo_url` | `…/mps-services-umi.git` | Git URL of the installer repo |
 | `umi_repo_dest` | `{{ user_default_repo_dir_mps }}/mps-services-umi` | Clone destination |
 | `umi_repo_version` | `main` | Git ref of the installer repo |

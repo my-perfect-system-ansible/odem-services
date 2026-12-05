@@ -13,15 +13,23 @@
       register: umi_repo_install
       failed_when: not umi_repo_install.stat.exists
 
+    - name: Resolve the per-user venv path
+      ansible.builtin.shell:
+        cmd: |
+          user="${SUDO_USER:-$(id -un)}"
+          echo "${MPS_UMI_VENV_DIR:-$(getent passwd "${user}" | cut -d: -f6)/.venvs/umi}"
+      register: umi_venv_dir_resolved
+      changed_when: false
+
     - name: Console script present in the per-user venv
       ansible.builtin.stat:
-        path: "{{ ansible_user_dir }}/.venvs/umi/bin/unattend_my_iso"
+        path: "{{ umi_venv_dir_resolved.stdout }}/bin/unattend_my_iso"
       register: umi_venv_bin
       failed_when: not umi_venv_bin.stat.exists
 
     - name: Console script responds to help
       ansible.builtin.command:
-        cmd: "{{ ansible_user_dir }}/.venvs/umi/bin/unattend_my_iso -h"
+        cmd: "{{ umi_venv_dir_resolved.stdout }}/bin/unattend_my_iso -h"
       register: umi_help
       changed_when: false
       failed_when: umi_help.rc != 0

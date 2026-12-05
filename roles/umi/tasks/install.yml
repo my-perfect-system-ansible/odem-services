@@ -57,9 +57,19 @@
     - umi_git_dir.stat.exists
 
 - name: Check installed UMI Tools console script
-  ansible.builtin.stat:
-    path: "{{ umi_venv_bin }}"
+  # Mirrors install.sh's own venv resolution (SUDO_USER -> getent home ->
+  # ~/.venvs/umi); an explicit umi_venv_dir override flows through the env.
+  ansible.builtin.shell:
+    cmd: |
+      user="${SUDO_USER:-$(id -un)}"
+      venv="${MPS_UMI_VENV_DIR:-$(getent passwd "${user}" | cut -d: -f6)/.venvs/umi}"
+      echo "${venv}"
+      if [ -x "${venv}/bin/unattend_my_iso" ]; then echo present; else echo absent; fi
+  environment:
+    MPS_UMI_VENV_DIR: "{{ umi_venv_dir }}"
   register: umi_installed
+  changed_when: false
+  become: true
 
 - name: Install UMI Tools via mps-services-umi installer
   ansible.builtin.command:
@@ -69,5 +79,5 @@
     MPS_UMI_ENABLE_VENV: "{{ '1' if umi_enable_venv else '0' }}"
     MPS_UMI_VENV_DIR: "{{ umi_venv_dir }}"
   become: true
-  when: umi_force_install or not umi_installed.stat.exists
+  when: umi_force_install or (umi_enable_venv | bool and umi_installed.stdout_lines[1] != 'present')
   changed_when: true

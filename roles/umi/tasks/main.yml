@@ -11,7 +11,6 @@
 - name: Show UMI Tools venv location
   ansible.builtin.debug:
     msg: >-
-      UMI Tools console script: {{ umi_venv_bin }} —
-      add {{ umi_venv_dir }}/bin to PATH for user
-      {{ ansible_user_id }}
+      UMI Tools console script: {{ umi_installed.stdout_lines[0] }}/bin/unattend_my_iso —
+      add {{ umi_installed.stdout_lines[0] }}/bin to PATH
   when: umi_enable_venv | bool

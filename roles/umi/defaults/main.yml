@@ -15,9 +15,12 @@ umi_enable_venv: true
 # (dependency upgrades).
 umi_force_install: false
 
-# Per-user venv the installer creates (owner: the login user).
-umi_venv_dir: "{{ ansible_user_dir }}/.venvs/umi"
-umi_venv_bin: "{{ umi_venv_dir }}/bin/unattend_my_iso"
+# Per-user venv the installer creates. Empty (default) = the installer
+# resolves it per-user: ~/.venvs/umi of the login user (SUDO_USER/getent).
+# Do NOT template ansible_user_dir here — under a play-level `become: true`
+# the facts gather as root and it resolves to /root, which the real user
+# cannot write (permission denied). Set an absolute path to override.
+umi_venv_dir: ""
 
 # Canonical ecosystem global — exposed per play by the lazy identity guard
 # (odem.os.user defaults via include_role public: true); mirrored here so
