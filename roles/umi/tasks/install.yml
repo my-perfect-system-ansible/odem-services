@@ -1,0 +1,73 @@
+---
+- name: Ensure repos directory exists
+  ansible.builtin.file:
+    path: "{{ umi_repo_dest | dirname }}"
+    state: directory
+    mode: "0777"
+    owner: root
+    group: root
+  become: true
+
+- name: Check if mps-services-umi directory exists
+  ansible.builtin.stat:
+    path: "{{ umi_repo_dest }}"
+  register: umi_repo_dir
+
+- name: Check if mps-services-umi is a Git repository
+  ansible.builtin.stat:
+    path: "{{ umi_repo_dest }}/.git"
+  register: umi_git_dir
+  when: umi_repo_dir.stat.exists
+
+- name: Clone mps-services-umi repository
+  ansible.builtin.git:
+    repo: "{{ umi_repo_url }}"
+    dest: "{{ umi_repo_dest }}"
+    version: "{{ umi_repo_version }}"
+    force: true
+  become: true
+  when: not umi_repo_dir.stat.exists
+
+- name: Ensure permissions for target directory
+  ansible.builtin.file:
+    path: "{{ umi_repo_dest }}"
+    state: directory
+    owner: root
+    group: "{{ user_default_admin_group }}"
+    recurse: yes
+  become: true
+
+- name: Set setgid bit on mps-services-umi
+  ansible.builtin.file:
+    path: "{{ umi_repo_dest }}"
+    state: directory
+    mode: "2775"
+  become: true
+
+- name: Pull mps-services-umi repository
+  ansible.builtin.git:
+    repo: "{{ umi_repo_url }}"
+    dest: "{{ umi_repo_dest }}"
+    version: "{{ umi_repo_version }}"
+    force: true
+    update: true
+  become: true
+  when:
+    - umi_repo_dir.stat.exists
+    - umi_git_dir.stat.exists
+
+- name: Check installed UMI Tools console script
+  ansible.builtin.stat:
+    path: "{{ umi_venv_bin }}"
+  register: umi_installed
+
+- name: Install UMI Tools via mps-services-umi installer
+  ansible.builtin.command:
+    cmd: "{{ umi_repo_dest }}/install.sh"
+  environment:
+    MPS_UMI_ENABLE_PACKAGES: "{{ '1' if umi_enable_packages else '0' }}"
+    MPS_UMI_ENABLE_VENV: "{{ '1' if umi_enable_venv else '0' }}"
+    MPS_UMI_VENV_DIR: "{{ umi_venv_dir }}"
+  become: true
+  when: umi_force_install or not umi_installed.stat.exists
+  changed_when: true

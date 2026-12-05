@@ -7,7 +7,7 @@ server configuration managed from the `mps-services-openvpn` config repo.
 
 - **namespace**: `odem`
 - **name**: `services`
-- **version**: `0.4.3`
+- **version**: `0.4.4`
 - **dependencies**: `odem.os`, `ansible.posix`, `community.docker`
 
 See [`galaxy.yml`](galaxy.yml) for the canonical values.
@@ -20,6 +20,7 @@ See [`galaxy.yml`](galaxy.yml) for the canonical values.
 | [`odem.services.openvpn`](roles/openvpn/README.md) | Deploy an OpenVPN server from the `mps-services-openvpn` config repo (clone, `.env` render, PKI + TAP network generation, docker compose up). |
 | [`odem.services.monitoring`](roles/monitoring/README.md) | Deploy the `mps-services-monitoring` stack (Prometheus, Loki, Grafana) via docker compose. |
 | [`odem.services.openwebui`](roles/openwebui/README.md) | Deploy the `ailab-web` stack (Open WebUI, SWAG, Kokoro) via docker compose. |
+| [`odem.services.umi`](roles/umi/README.md) | Install the UMI Tools (`unattend_my_iso`) from the `mps-services-umi` repo (clone, installer run, per-user venv with the console script). |
 
 ## Installation
 

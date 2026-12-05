@@ -1,0 +1,14 @@
+---
+# Fragment for the new umi role (2026-12-05).
+# Compiles into changelogs/changelog.yaml at release time.
+minor_changes:
+  - |
+    New role `odem.services.umi` — installs the UMI Tools (`unattend_my_iso`)
+    via the `mps-services-umi` installer repo (moved from
+    `odem/unattend-my-iso`). The role clones the repo, runs its `install.sh`
+    when the console script is absent (or `umi_force_install` is set), which
+    installs the OS tool packages (qemu/xorriso/squashfs/ovmf/swtpm/wimlib,
+    per distro) and creates a per-user venv (`~/.venvs/umi`) with the tool
+    installed editable. Toggles `umi_enable_packages` / `umi_enable_venv`
+    mirror the installer env vars; molecule scenario included
+    (`umi_enable_packages: false` in the container converge).

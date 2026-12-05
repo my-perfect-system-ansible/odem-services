@@ -1,7 +1,7 @@
 ---
 namespace: odem
 name: services
-version: 0.4.3
+version: 0.4.4
 readme: README.md
 authors:
   - foo <bar@baz.com>
@@ -13,6 +13,7 @@ tags:
   - services
   - openvpn
   - networking
+  - iso
   - odem
 repository: https://github.com/my-perfect-system/odem-services
 documentation: https://github.com/my-perfect-system/odem-services

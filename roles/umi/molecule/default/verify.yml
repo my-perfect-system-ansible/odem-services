@@ -1,0 +1,27 @@
+---
+# Lightweight verify for odem.services.umi: the installer repo is cloned
+# and the per-user venv carries the console script (venv install only —
+# OS packages are toggled off in the container converge).
+
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Installer repo cloned
+      ansible.builtin.stat:
+        path: /srv/repo/github/my-perfect-system/mps/mps-services-umi/install.sh
+      register: umi_repo_install
+      failed_when: not umi_repo_install.stat.exists
+
+    - name: Console script present in the per-user venv
+      ansible.builtin.stat:
+        path: "{{ ansible_user_dir }}/.venvs/umi/bin/unattend_my_iso"
+      register: umi_venv_bin
+      failed_when: not umi_venv_bin.stat.exists
+
+    - name: Console script responds to help
+      ansible.builtin.command:
+        cmd: "{{ ansible_user_dir }}/.venvs/umi/bin/unattend_my_iso -h"
+      register: umi_help
+      changed_when: false
+      failed_when: umi_help.rc != 0

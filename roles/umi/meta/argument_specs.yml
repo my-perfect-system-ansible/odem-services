@@ -1,0 +1,54 @@
+---
+argument_specs:
+  main:
+    short_description: Install the UMI Tools (unattend_my_iso) via the mps-services-umi repo (Debian + Fedora)
+    description:
+      - Clones mps-services-umi and runs its installer. The installer puts
+        the OS-level tool packages in place (ISO packing via xorriso/mkisofs,
+        initramfs + squashfs patching, UEFI/OVMF + vTPM boot, Windows ISO
+        support via wimlib, dnsmasq for managed networking) and creates a
+        per-user venv (~/.venvs/umi) with the tool installed editable and
+        its console script (unattend_my_iso) on PATH.
+      - The tool itself never starts anything at install time; ISO/VM/network
+        work (mounts, dnsmasq, qemu) runs as the user with sudo prompts.
+    options:
+      umi_enable_packages:
+        type: bool
+        required: false
+        default: true
+        description: "Install the OS tool packages (per distro, via the installer)"
+      umi_enable_venv:
+        type: bool
+        required: false
+        default: true
+        description: "Create/update the per-user venv with the tool installed editable"
+      umi_force_install:
+        type: bool
+        required: false
+        default: false
+        description: "Run the installer even when the console script is already present (upgrades)"
+      umi_venv_dir:
+        type: str
+        required: false
+        default: "{{ ansible_user_dir }}/.venvs/umi"
+        description: "Per-user venv the installer creates (owner: the login user)"
+      umi_venv_bin:
+        type: str
+        required: false
+        default: "{{ ansible_user_dir }}/.venvs/umi/bin/unattend_my_iso"
+        description: "Console script path used for the installed check"
+      umi_repo_url:
+        type: str
+        required: false
+        default: https://github.com/my-perfect-system/mps-services-umi.git
+        description: Git URL of the mps-services-umi installer repo
+      umi_repo_dest:
+        type: str
+        required: false
+        default: /srv/repo/github/my-perfect-system/mps/mps-services-umi
+        description: Clone destination of the mps-services-umi installer repo
+      umi_repo_version:
+        type: str
+        required: false
+        default: main
+        description: Git ref (branch/tag) of the installer repo to clone

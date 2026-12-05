@@ -1,0 +1,31 @@
+---
+
+# Feature toggles — naming pattern: umi_enable_<feature>
+
+# Install the UMI Tools OS packages (qemu/xorriso/squashfs/... per distro).
+umi_enable_packages: true
+
+# Create/update the per-user venv (~/.venvs/umi) with the tool installed
+# editable + its console script on PATH.
+umi_enable_venv: true
+
+# Regular configuration
+
+# Run the installer even when the console script is already present
+# (dependency upgrades).
+umi_force_install: false
+
+# Per-user venv the installer creates (owner: the login user).
+umi_venv_dir: "{{ ansible_user_dir }}/.venvs/umi"
+umi_venv_bin: "{{ umi_venv_dir }}/bin/unattend_my_iso"
+
+# Canonical ecosystem global — exposed per play by the lazy identity guard
+# (odem.os.user defaults via include_role public: true); mirrored here so
+# argument-spec validation can render the templated defaults below before
+# the guard runs. Keep in sync with odem-os/roles/user/defaults/main.yml;
+# inventory overrides still win.
+user_default_repo_dir_mps: /srv/repo/github/my-perfect-system/mps
+
+umi_repo_url: https://github.com/my-perfect-system/mps-services-umi.git
+umi_repo_dest: "{{ user_default_repo_dir_mps }}/mps-services-umi"
+umi_repo_version: main

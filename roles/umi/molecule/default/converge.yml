@@ -1,0 +1,12 @@
+---
+# Minimal converge: repo clone + per-user venv install run for real; the
+# OS tool packages stay off in a container (qemu/xorriso/ovmf stack is far
+# too heavy for a smoke test) — install.sh takes MPS_UMI_ENABLE_PACKAGES=0.
+
+- name: Converge
+  hosts: all
+  become: true
+  vars:
+    umi_enable_packages: false
+  roles:
+    - role: odem.services.umi
