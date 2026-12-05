@@ -12,5 +12,6 @@
   ansible.builtin.debug:
     msg: >-
       UMI Tools console script: {{ umi_installed.stdout_lines[0] }}/bin/unattend_my_iso —
-      add {{ umi_installed.stdout_lines[0] }}/bin to PATH
+      add {{ umi_installed.stdout_lines[0] }}/bin to PATH. Templates live in the clone,
+      run from {{ umi_repo_dest }} or pass -tw {{ umi_repo_dest }}
   when: umi_enable_venv | bool
