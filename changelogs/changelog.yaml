@@ -1,0 +1,9 @@
+---
+ancestor: 0.3.0
+releases:
+  0.4.0:
+    changes:
+      release_summary: |
+        Refactor + documentation + tests pass — pure code organization, no behavior changes.
+      minor_changes:
+        - "See changelogs/fragments/*.yml for the per-collection breakdown."
