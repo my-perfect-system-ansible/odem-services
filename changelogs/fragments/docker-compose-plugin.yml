@@ -4,9 +4,11 @@ minor_changes:
     `odem.services.docker` now guarantees the Compose v2 plugin: the installer
     trigger no longer checks only the engine — `docker compose version` is
     probed too, and a missing plugin re-runs the installer. Debian already
-    ships `docker-compose-plugin` via the docker-ce apt suite; Fedora carries
-    no `docker-compose-plugin` package at all — mps-services-docker's
-    `install-fedora.sh` now links the packaged `docker-compose` v2 standalone
-    binary into the CLI plugin discovery dir
-    (`/usr/local/lib/docker/cli-plugins/docker-compose`) so `docker compose`
-    works on moby-engine installs. The installer reports the plugin status.
+    ships `docker-compose-plugin` via the docker-ce apt suite; Fedora needs
+    none — its `docker-compose` package ships the Compose v2 CLI plugin
+    natively at `/usr/libexec/docker/cli-plugins/docker-compose`, so the
+    installer just installs the package. `/usr/bin/docker-compose` is only a
+    small re-exec SHIM wrapping `docker compose` — linking it into a plugin
+    discovery dir makes every `docker compose` call an infinite exec loop
+    (docker → plugin → shim → docker → …). The installer reports the plugin
+    status.

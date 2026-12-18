@@ -8,9 +8,9 @@ argument_specs:
         docker-ce suite installed (docker-compose-plugin included); on Fedora
         the packaged moby-engine + docker-compose are installed when new
         enough (official Docker dnf repository as fallback when the packaged
-        engine lags) and the docker-compose standalone binary is linked into
-        the CLI plugin discovery dir — Fedora carries no
-        docker-compose-plugin package.
+        engine lags). The docker-compose package ships the Compose v2 CLI
+        plugin natively (/usr/libexec/docker/cli-plugins/docker-compose) —
+        Fedora needs no docker-compose-plugin package.
       - Writes /etc/docker/daemon.json (storage driver + data root) and
         starts/enables the docker service. The installer never starts the
         engine — service management stays with this role.

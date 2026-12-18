@@ -19,9 +19,10 @@ config and starts the service.
   `docker-compose` (Fedora 44/45 ship 29.x — current); when the packaged
   engine lags behind `MIN_ENGINE_VERSION` (in the repo's
   `install-fedora.sh`), the official Docker dnf repository is used
-  instead. Fedora carries no `docker-compose-plugin` package — the
-  installer links the packaged `docker-compose` v2 standalone binary
-  into the CLI plugin discovery dir so `docker compose` works.
+  instead. Fedora's `docker-compose` package ships the Compose v2 CLI plugin
+  natively at `/usr/libexec/docker/cli-plugins/docker-compose` —
+  `docker compose` works out of the box. (`/usr/bin/docker-compose` is
+  only a re-exec shim; never link it into a plugin dir — exec loop.)
 
 The engine is **never started by the installer** — service management
 stays with this role (`docker_enable_service`).
