@@ -5,9 +5,12 @@ argument_specs:
     description:
       - Clones mps-services-docker and runs its installer. On Debian the
         official Docker apt repository (download.docker.com) is added and the
-        docker-ce suite installed; on Fedora the packaged moby-engine +
-        docker-compose are installed when new enough (official Docker dnf
-        repository as fallback when the packaged engine lags).
+        docker-ce suite installed (docker-compose-plugin included); on Fedora
+        the packaged moby-engine + docker-compose are installed when new
+        enough (official Docker dnf repository as fallback when the packaged
+        engine lags) and the docker-compose standalone binary is linked into
+        the CLI plugin discovery dir — Fedora carries no
+        docker-compose-plugin package.
       - Writes /etc/docker/daemon.json (storage driver + data root) and
         starts/enables the docker service. The installer never starts the
         engine — service management stays with this role.
@@ -41,7 +44,7 @@ argument_specs:
         type: bool
         required: false
         default: false
-        description: "Run the installer even when an engine is already installed (upgrades)"
+        description: "Run the installer even when an engine and the compose plugin are already installed (upgrades)"
       docker_repo_url:
         type: str
         required: false
