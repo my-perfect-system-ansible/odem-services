@@ -19,7 +19,7 @@ identical absolute path, so the daemon resolves the compose bind mounts
 (`./data`, `./keys`, `./skills`) against the real host checkout.
 
 - **SELinux enforcing** (Fedora/RHEL): the role layers the repo's
-  `docker-compose.selinux.yml` overlay after the install — private `:Z`
+  `docker-compose.selinux.yml` overlay after the install — `:z`/`:Z` labels
   labels on the bind mounts, or the `artex` container restart-loops on its
   isolation self-test.
 - **State**: `data/`, `keys/`, `.env` (chmod `0640` by the role) in the
@@ -35,7 +35,7 @@ identical absolute path, so the daemon resolves the compose bind mounts
 |---|---|---|
 | `artex_enable_install` | `true` | Build images + start the compose stack (clone/update runs regardless) |
 | `artex_force_install` | `false` | Run the installer even when the console health endpoint answers (rebuilds/upgrades) |
-| `artex_enable_selinux_overlay` | `true` | Deploy the docker-compose.override.yml on SELinux enforcing hosts (`:Z` bind mounts + runner `label=disable`) |
+| `artex_enable_selinux_overlay` | `true` | Deploy the docker-compose.override.yml on SELinux enforcing hosts (`:z` shared `data` + `:Z` private `keys`/`skills` + runner `label=disable`) |
 | `artex_repo_url` | `https://github.com/BaaRai/ARTEX.git` | Git URL of the ARTEX repository |
 | `artex_repo_dest` | `{{ user_default_repo_dir }}/github/BaaRai/ARTEX` | Clone destination (third-party org dir beside the mps tree) |
 | `artex_repo_version` | `main` | Git ref of the ARTEX repository to track |

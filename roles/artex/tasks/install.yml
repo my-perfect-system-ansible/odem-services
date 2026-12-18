@@ -93,7 +93,7 @@
 # one-off tooling container, AND the docker:cli entrypoint only rewrites its
 # pinned DOCKER_HOST=tcp://docker:2375 to the unix socket when it can stat
 # the mounted sock — a stat container_t is denied. The long-running ARTEX
-# containers get their :Z labels + runner label=disable from the compose
+# containers get their :z/:Z labels + runner label=disable from the compose
 # override deployed above.
 - name: Run ARTEX installer inside a container
   ansible.builtin.command:

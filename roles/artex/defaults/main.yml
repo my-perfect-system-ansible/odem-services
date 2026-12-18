@@ -14,8 +14,11 @@ artex_force_install: false
 
 # Deploy the docker-compose.override.yml (auto-loaded by every plain
 # compose invocation, gitignored upstream) on SELinux enforcing hosts:
-# :Z private labels on the artex bind mounts + label=disable for the
-# runner (it must dial the unlabeled /var/run/docker.sock).
+# :z SHARED labels on ./data (worker containers bind-mount
+# ./data/tasks/<task>/<intent> as /workspace — private :Z would deny
+# them their own work dir), :Z private labels on keys/skills, plus
+# label=disable for the runner (it must dial the unlabeled
+# /var/run/docker.sock).
 artex_enable_selinux_overlay: true
 
 # Canonical ecosystem globals — exposed per play by the lazy identity guard

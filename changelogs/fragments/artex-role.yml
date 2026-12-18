@@ -12,7 +12,9 @@ minor_changes:
     needs only a reachable Docker socket — no compose plugin on the host. On
     SELinux enforcing hosts the role deploys a docker-compose.override.yml
     into the checkout (auto-loaded by every plain compose invocation and
-    gitignored upstream): :Z private labels on the artex bind mounts, plus
+    gitignored upstream): :z shared labels on ./data (worker containers
+    bind-mount ./data/tasks/<task>/<intent> as /workspace — private :Z
+    labels deny them their own work dir), :Z private labels on keys/skills, plus
     label=disable for the runner — container_t cannot dial the unlabeled
     /var/run/docker.sock, so the stock stack dies at `connect: permission
     denied` without it. Wired ACTIVE into

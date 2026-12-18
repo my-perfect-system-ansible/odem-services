@@ -36,7 +36,7 @@ argument_specs:
         type: bool
         required: false
         default: true
-        description: "Deploy the docker-compose.override.yml on SELinux enforcing hosts — :Z labels on the artex bind mounts + label=disable for the runner (unlabeled docker.sock dial)"
+        description: "Deploy the docker-compose.override.yml on SELinux enforcing hosts — :z shared labels on data (worker access), :Z private on keys/skills, label=disable for the runner (unlabeled docker.sock dial)"
       artex_repo_url:
         type: str
         required: false

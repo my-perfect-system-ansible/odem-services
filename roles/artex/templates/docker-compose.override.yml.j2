@@ -2,9 +2,12 @@
 # docker compose AUTO-LOADS this file for every plain invocation
 # (install.sh, update.sh — no -f flags), and ARTEX gitignores it upstream.
 #
-#  - artex: private :Z labels on the checkout bind mounts (same semantics as
-#    the upstream docker-compose.selinux.yml overlay — without them the
-#    artex container restart-loops on its isolation self-test).
+#  - artex: SELinux labels on the checkout bind mounts — without them the
+#    artex container restart-loops on its isolation self-test. ./data is
+#    labeled SHARED (:z, container_file_t:s0) because the runner-spawned
+#    worker containers bind-mount ./data/tasks/<task>/<intent> as
+#    /workspace — :Z (private categories) leaves every worker with
+#    Permission denied on its own work dir; ./keys stays private (:Z).
 #  - artex-runner: label=disable — container_t cannot dial the unlabeled
 #    /var/run/docker.sock (the dial dies with `connect: permission denied`
 #    and the runner healthcheck 409s); the runner is root-equivalent through
@@ -12,7 +15,7 @@
 services:
   artex:
     volumes: !override
-      - ./data:/app/data:Z
+      - ./data:/app/data:z
       - ./keys:/app/keys:Z
       - ./skills:/app/skills:Z
   artex-runner:
