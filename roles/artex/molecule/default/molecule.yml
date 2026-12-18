@@ -1,0 +1,33 @@
+---
+# Molecule scenario for odem.services.artex — lightweight smoke test on both
+# supported platform families (Debian trixie + Fedora). The installer stays
+# OFF in the container (no Docker socket, image builds are far too heavy for
+# a smoke test) — the converge covers the clone/update path only.
+dependency:
+  name: galaxy
+  enabled: false
+
+driver:
+  name: docker
+
+platforms:
+  - name: odem-services-artex-debian
+    image: geerlingguy/docker-debian13-ansible:latest
+    pre_build_image: true
+    command: /bin/sh -c "while true; do sleep 1000; done"
+  - name: odem-services-artex-fedora
+    image: geerlingguy/docker-fedora44-ansible:latest
+    pre_build_image: true
+    command: /bin/sh -c "while true; do sleep 1000; done"
+
+provisioner:
+  name: ansible
+  playbooks:
+    converge: converge.yml
+  inventory:
+    group_vars:
+      all:
+        ansible_user: root
+
+verifier:
+  name: ansible

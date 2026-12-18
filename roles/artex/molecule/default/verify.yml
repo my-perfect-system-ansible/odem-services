@@ -1,0 +1,20 @@
+---
+# Lightweight verify for odem.services.artex: the upstream repo is cloned
+# at the expected destination and carries the installer (the stack itself
+# is toggled off in the container converge).
+
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: ARTEX repository cloned
+      ansible.builtin.stat:
+        path: /srv/repo/github/BaaRai/ARTEX/install.sh
+      register: artex_repo_install
+      failed_when: not artex_repo_install.stat.exists
+
+    - name: ARTEX repository carries the compose stack
+      ansible.builtin.stat:
+        path: /srv/repo/github/BaaRai/ARTEX/docker-compose.yml
+      register: artex_repo_compose
+      failed_when: not artex_repo_compose.stat.exists

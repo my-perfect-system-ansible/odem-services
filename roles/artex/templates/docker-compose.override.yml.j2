@@ -1,0 +1,20 @@
+# Managed by odem.services.artex — Fedora/RHEL with SELinux enforcing.
+# docker compose AUTO-LOADS this file for every plain invocation
+# (install.sh, update.sh — no -f flags), and ARTEX gitignores it upstream.
+#
+#  - artex: private :Z labels on the checkout bind mounts (same semantics as
+#    the upstream docker-compose.selinux.yml overlay — without them the
+#    artex container restart-loops on its isolation self-test).
+#  - artex-runner: label=disable — container_t cannot dial the unlabeled
+#    /var/run/docker.sock (the dial dies with `connect: permission denied`
+#    and the runner healthcheck 409s); the runner is root-equivalent through
+#    the docker socket anyway, so the confinement buys nothing here.
+services:
+  artex:
+    volumes: !override
+      - ./data:/app/data:Z
+      - ./keys:/app/keys:Z
+      - ./skills:/app/skills:Z
+  artex-runner:
+    security_opt:
+      - label=disable

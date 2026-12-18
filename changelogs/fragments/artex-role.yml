@@ -1,0 +1,21 @@
+---
+# Fragment for the new artex role (2026-12-18).
+# Compiles into changelogs/changelog.yaml at release time.
+minor_changes:
+  - |
+    New role `odem.services.artex`: installs ARTEX (BaaRai/ARTEX, a
+    self-hosted agent platform) via its all-Docker installer. The role clones
+    the third-party repo under the github root (its own org dir, like the
+    trayhub gdbrpc clone), then runs `install.sh` option 1 INSIDE a container
+    (`docker:cli` ships Compose v2 + buildx; the setup command also installs
+    `bash` inside — Alpine has none and `install.sh` needs it), so the host
+    needs only a reachable Docker socket — no compose plugin on the host. On
+    SELinux enforcing hosts the role deploys a docker-compose.override.yml
+    into the checkout (auto-loaded by every plain compose invocation and
+    gitignored upstream): :Z private labels on the artex bind mounts, plus
+    label=disable for the runner — container_t cannot dial the unlabeled
+    /var/run/docker.sock, so the stock stack dies at `connect: permission
+    denied` without it. Wired ACTIVE into
+    playbooks/testing.yml (the home-inventory/testing-playbook convention;
+    `services.yml` stays commented). Dual-platform molecule scenario (installer
+    toggled off in the container).

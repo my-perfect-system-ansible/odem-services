@@ -1,0 +1,46 @@
+---
+
+# Feature toggles — naming pattern: artex_enable_<feature>
+
+# Build the ARTEX images and start the docker compose stack via the
+# installer (the repo clone/update happens regardless of this toggle).
+artex_enable_install: true
+
+# Regular configuration
+
+# Run the installer even when the console health endpoint answers
+# (image rebuilds / upgrades — install.sh reuses the existing .env).
+artex_force_install: false
+
+# Deploy the docker-compose.override.yml (auto-loaded by every plain
+# compose invocation, gitignored upstream) on SELinux enforcing hosts:
+# :Z private labels on the artex bind mounts + label=disable for the
+# runner (it must dial the unlabeled /var/run/docker.sock).
+artex_enable_selinux_overlay: true
+
+# Canonical ecosystem globals — exposed per play by the lazy identity guard
+# (odem.os.user defaults via include_role public: true); mirrored here so
+# argument-spec validation can render the templated defaults below before
+# the guard runs. Keep in sync with odem-os/roles/user/defaults/main.yml;
+# inventory overrides still win.
+user_default_repo_dir: "/srv/repo"
+user_default_admin_group: "admin"
+
+# ARTEX is a third-party repo (BaaRai/ARTEX), not part of the mps tree —
+# cloned under the same github root, in its own org directory
+# (same pattern as odem.desktop.trayhub's some-random-tools/gdbrpc clone).
+artex_repo_url: https://github.com/BaaRai/ARTEX.git
+artex_repo_dest: "{{ user_default_repo_dir }}/github/BaaRai/ARTEX"
+artex_repo_version: main
+
+# The host needs only a reachable Docker socket: the installer itself runs
+# INSIDE a container (the official docker CLI image ships Compose v2 +
+# buildx), so no host packages are touched. bash (install.sh's interpreter —
+# docker:cli is Alpine) + git (the version stamp, git describe) are installed
+# inside that container; the host is never touched.
+artex_install_image: docker:cli
+artex_install_container_setup: apk add --no-cache bash git
+
+# Console location (ARTEX_BIND_ADDR defaults to 127.0.0.1 — remote access
+# needs an explicit .env override plus a firewall or tunnel).
+artex_console_url: http://127.0.0.1:8787

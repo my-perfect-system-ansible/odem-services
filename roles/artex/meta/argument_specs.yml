@@ -1,0 +1,69 @@
+---
+argument_specs:
+  main:
+    short_description: Install ARTEX (BaaRai/ARTEX) via its all-Docker installer (Debian + Fedora)
+    description:
+      - Clones the third-party BaaRai/ARTEX repository and runs its install.sh
+        (option 1, all-Docker) which builds the four images (artex, artex-runner,
+        artex-worker, artex-egress-proxy) and starts the docker compose stack —
+        the console on 127.0.0.1:8787, a PostgreSQL 16 container, and the
+        sandboxed per-task runner.
+      - The installer itself runs INSIDE a container (the official docker CLI
+        image ships Compose v2 + buildx), so the host needs only a reachable
+        Docker socket — no compose plugin install on the host. The container
+        mounts the checkout at the identical absolute path, so the daemon
+        resolves the compose bind mounts (./data, ./keys, ./skills) against
+        the real host checkout.
+      - On SELinux enforcing hosts the role layers the repo's
+        docker-compose.selinux.yml overlay (:Z private labels on the bind
+        mounts) after the install, or the artex container restart-loops on its
+        isolation self-test.
+      - State persists in the checkout (data/, keys/, .env — chmod 0640 by the
+        role) and the artex_pgdata volume. The LLM API key can stay empty at
+        install time and be configured later in the UI (System, LLM).
+    options:
+      artex_enable_install:
+        type: bool
+        required: false
+        default: true
+        description: "Build the images and start the docker compose stack via the installer (the repo clone/update happens regardless)"
+      artex_force_install:
+        type: bool
+        required: false
+        default: false
+        description: "Run the installer even when the console health endpoint answers (image rebuilds / upgrades)"
+      artex_enable_selinux_overlay:
+        type: bool
+        required: false
+        default: true
+        description: "Deploy the docker-compose.override.yml on SELinux enforcing hosts — :Z labels on the artex bind mounts + label=disable for the runner (unlabeled docker.sock dial)"
+      artex_repo_url:
+        type: str
+        required: false
+        default: https://github.com/BaaRai/ARTEX.git
+        description: Git URL of the ARTEX repository
+      artex_repo_dest:
+        type: str
+        required: false
+        default: /srv/repo/github/BaaRai/ARTEX
+        description: Clone destination of the ARTEX repository
+      artex_repo_version:
+        type: str
+        required: false
+        default: main
+        description: Git ref (branch/tag) of the ARTEX repository to track
+      artex_install_image:
+        type: str
+        required: false
+        default: docker:cli
+        description: "Container image the installer runs inside (must ship docker CLI + Compose v2 + buildx)"
+      artex_install_container_setup:
+        type: str
+        required: false
+        default: "apk add --no-cache bash git"
+        description: "Setup command for bash + git inside the install container (install.sh needs bash; git for the version stamp); empty skips it"
+      artex_console_url:
+        type: str
+        required: false
+        default: http://127.0.0.1:8787
+        description: Console URL used for the installed-check (health endpoint) and the result message

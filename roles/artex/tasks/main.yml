@@ -1,0 +1,18 @@
+---
+- name: Resolve identity facts when missing
+  ansible.builtin.include_role:
+    name: odem.os.user
+    tasks_from: identity.yml
+    public: true
+  when: user_resolved is not defined or user_default_repo_dir_mps is not defined
+
+- include_tasks: install.yml
+
+- name: Show ARTEX console location
+  ansible.builtin.debug:
+    msg: >-
+      ARTEX console: {{ artex_console_url }} — first visit asks for the
+      one-time setup token: docker compose logs artex | grep "Setup token"
+      (run in {{ artex_repo_dest }}). State persists in
+      {{ artex_repo_dest }}/{data,keys} and the artex_pgdata volume.
+  when: artex_enable_install | bool

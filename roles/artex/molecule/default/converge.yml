@@ -1,0 +1,13 @@
+---
+# Minimal converge: the ARTEX repo clone runs for real; the installer stays
+# off in a container (needs a Docker socket + full image builds — nothing a
+# smoke test should do). SELinux inside the geerlingguy images is not
+# enforcing, so the overlay task is a no-op here.
+
+- name: Converge
+  hosts: all
+  become: true
+  vars:
+    artex_enable_install: false
+  roles:
+    - role: odem.services.artex

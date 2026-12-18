@@ -1,0 +1,131 @@
+---
+- name: Ensure repos directory exists
+  ansible.builtin.file:
+    path: "{{ artex_repo_dest | dirname }}"
+    state: directory
+    mode: "0777"
+    owner: root
+    group: root
+  become: true
+
+- name: Check if ARTEX directory exists
+  ansible.builtin.stat:
+    path: "{{ artex_repo_dest }}"
+  register: artex_repo_dir
+
+- name: Check if ARTEX is a Git repository
+  ansible.builtin.stat:
+    path: "{{ artex_repo_dest }}/.git"
+  register: artex_git_dir
+  when: artex_repo_dir.stat.exists
+
+- name: Clone ARTEX repository
+  ansible.builtin.git:
+    repo: "{{ artex_repo_url }}"
+    dest: "{{ artex_repo_dest }}"
+    version: "{{ artex_repo_version }}"
+    force: true
+  become: true
+  when: not artex_repo_dir.stat.exists
+
+- name: Ensure permissions for target directory
+  ansible.builtin.file:
+    path: "{{ artex_repo_dest }}"
+    state: directory
+    owner: root
+    group: "{{ user_default_admin_group }}"
+    recurse: yes
+  become: true
+
+- name: Set setgid bit on ARTEX
+  ansible.builtin.file:
+    path: "{{ artex_repo_dest }}"
+    state: directory
+    mode: "2775"
+  become: true
+
+- name: Pull ARTEX repository
+  ansible.builtin.git:
+    repo: "{{ artex_repo_url }}"
+    dest: "{{ artex_repo_dest }}"
+    version: "{{ artex_repo_version }}"
+    force: true
+    update: true
+  become: true
+  when:
+    - artex_repo_dir.stat.exists
+    - artex_git_dir.stat.exists
+
+# Fedora/RHEL with SELinux enforcing: the checkout bind mounts (./data,
+# ./keys, ./skills) need private :Z labels or the artex container cannot
+# read/write them and restart-loops on its isolation self-test (INSTALL.md,
+# Troubleshooting), AND container_t cannot dial the unlabeled
+# /var/run/docker.sock — the runner dies on `connect: permission denied`.
+# install.sh knows nothing of either fix, so the role ships a
+# docker-compose.override.yml into the checkout: compose auto-loads it for
+# every plain invocation (install.sh, update.sh — no -f flags needed), and
+# ARTEX gitignores the file upstream, so it stays a local deployment asset.
+- name: Deploy SELinux compose override for enforcing hosts
+  ansible.builtin.template:
+    src: docker-compose.override.yml.j2
+    dest: "{{ artex_repo_dest }}/docker-compose.override.yml"
+    mode: "0640"
+    owner: root
+    group: "{{ user_default_admin_group }}"
+  become: true
+  when:
+    - artex_enable_selinux_overlay | bool
+    - (ansible_selinux.mode | default('disabled')) == 'enforcing'
+- name: Check installed ARTEX console health
+  ansible.builtin.command:
+    cmd: curl -fsS {{ artex_console_url }}/api/health
+  register: artex_health
+  changed_when: false
+  failed_when: false
+  when: artex_enable_install | bool
+
+# The installer runs INSIDE a container (official docker CLI image: Compose v2
+# + buildx included), so the host needs no compose plugin of its own. Paths
+# are identical inside and outside (same absolute mount), therefore the
+# daemon resolves the compose bind mounts (./data, ./keys, ./skills) against
+# the real host checkout. label=disable is load-bearing twice under enforcing
+# SELinux: it keeps the daemon from relabeling the shared /srv tree for this
+# one-off tooling container, AND the docker:cli entrypoint only rewrites its
+# pinned DOCKER_HOST=tcp://docker:2375 to the unix socket when it can stat
+# the mounted sock — a stat container_t is denied. The long-running ARTEX
+# containers get their :Z labels + runner label=disable from the compose
+# override deployed above.
+- name: Run ARTEX installer inside a container
+  ansible.builtin.command:
+    cmd: >-
+      docker run --rm
+      --security-opt label=disable
+      -v /var/run/docker.sock:/var/run/docker.sock
+      -v {{ artex_repo_dest }}:{{ artex_repo_dest }}
+      -w {{ artex_repo_dest }}
+      {{ artex_install_image }}
+      sh -c '{{ artex_install_container_setup }} >/dev/null 2>&1 && printf "1\n\n\n" | ./install.sh'
+  register: artex_install
+  changed_when: true
+  become: true
+  when: artex_enable_install | bool and (artex_force_install | bool or artex_health.rc | default(1) | int != 0)
+
+- name: Check for ARTEX .env file
+  ansible.builtin.stat:
+    path: "{{ artex_repo_dest }}/.env"
+  register: artex_env_file
+  when: artex_enable_install | bool
+
+# .env carries POSTGRES_PASSWORD and ARTEX_RUNNER_TOKEN — never leave it
+# world-readable in the shared admin-readable checkout.
+- name: Restrict ARTEX .env permissions
+  ansible.builtin.file:
+    path: "{{ artex_repo_dest }}/.env"
+    state: file
+    mode: "0640"
+    owner: root
+    group: "{{ user_default_admin_group }}"
+  become: true
+  when:
+    - artex_enable_install | bool
+    - artex_env_file.stat.exists | default(false)
